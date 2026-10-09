@@ -101,6 +101,7 @@ Route::get('/indexdataantrian', [rekamedisController::class, 'indexdataantrian']
 Route::post('/ambildataantrian', [rekamedisController::class, 'ambildataantrian'])->name('ambildataantrian');
 Route::post('/ambilformupdateantrian', [rekamedisController::class, 'ambilformupdateantrian'])->name('ambilformupdateantrian');
 Route::post('/simpaneditstatusantrian', [rekamedisController::class, 'simpaneditstatusantrian'])->name('simpaneditstatusantrian');
+Route::post('/ambilriwayatkunjungan', [rekamedisController::class, 'ambilriwayatkunjungan'])->name('ambilriwayatkunjungan');
 
 
 //poliklinik

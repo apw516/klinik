@@ -221,6 +221,19 @@ class rekamedisController extends Controller
             'id'
         ]));
     }
+    public function ambilriwayatkunjungan(Request $request)
+    {
+         $data_kunjungan = DB::table('ts_kunjungan as k')
+            ->leftJoin('master_pegawai as p', 'k.dokter', '=', 'p.id')
+            ->leftJoin('master_unit as u', 'k.unit_tujuan', '=', 'u.id')
+            ->select('k.*', 'p.nama_lengkap as nama_dokter', 'u.nama_unit')
+            ->where('k.nomor_rm', $request->no_rm)
+            ->orderBy('k.id', 'desc')
+            ->get();
+        return view('Rekamedis.tabel_riwayat_kunjungan',compact([
+            'data_kunjungan'
+        ]));
+    }
     public function ambildetailkunjungan(Request $request)
     {
         $id = $request->idkunjungan;
