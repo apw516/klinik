@@ -113,6 +113,7 @@ Route::post('/ambilriwayatbilling', [poliklinikController::class, 'ambilriwayatb
 Route::post('/ambilriwayatresep', [poliklinikController::class, 'ambilriwayatresep'])->name('ambilriwayatresep');
 Route::post('/ambilhasillab', [poliklinikController::class, 'ambilhasillab'])->name('ambilhasillab');
 Route::get('/search-diagnosa', [poliklinikController::class, 'searchDiagnosa'])->name('search.diagnosa');
+Route::post('/ambildetailresep', [poliklinikController::class, 'ambildetailresep'])->name('ambildetailresep');
 
 Route::get('/indexorderobatpasien', [kasirFarmasiController::class, 'indexorderobatpasien'])->name('indexorderobatpasien');
 Route::get('/indexlogsesikasir', [kasirFarmasiController::class, 'indexlogsesikasir'])->name('indexlogsesikasir');

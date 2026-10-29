@@ -377,10 +377,13 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                             <div class="card-body">
                                 <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#modalobat">
                                     <i class="bi bi-search"></i> Obat </button>
+                                <button class="btn btn-info" data-bs-toggle="modal"
+                                    data-bs-target="#modalriwayatresep">
+                                    <i class="bi bi-search"></i> Riwayat Resep Pasien </button>
                                 <form action="" method="post" class="formbillingobat mt-2">
                                     <div class="draftbillingobat">
                                         <div>
-                                            @foreach ($dataobat as $d)
+                                            {{-- @foreach ($dataobat as $d)
                                                 <div class="row text-xs align-items-center mb-2 border-bottom pb-2">
                                                     <!-- Nama & Kode Barang -->
                                                     <div class="form-group col-md-3">
@@ -510,7 +513,7 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                                                             pointer;" title="Hapus Obat"></i>
                                                     </div>
                                                 </div>
-                                            @endforeach
+                                            @endforeach --}}
                                         </div>
                                     </div>
                                 </form>
@@ -530,13 +533,6 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                                             </div>
                                         </div>
                                     </form>
-                                    {{-- <div class="card mt-4">
-                                        <div class="card-header fw-bold fst-italic bg-light">data billing yang sudah
-                                            tersimpan ...</div>
-                                        <div class="card-body">
-                                            <div class="v_riwayat_billing"></div>
-                                        </div>
-                                    </div> --}}
                                 </div>
                             </div>
                         </div>
@@ -616,8 +612,8 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                                 nama_barang="{{ $item->nama_barang }}" stok={{ $item->stok }}
                                 aturan_pakai="{{ $item->aturan_pakai }}" golobat="{{ $item->golongan_obat }}">
                                 <td>{{ $item->nama_barang }}</td>
-                                <td hidden >Rp {{ number_format($item->harga_normal, 2, ',', '.') }}</td>
-                                <td hidden >Rp {{ number_format($item->harga_tebus, 2, ',', '.') }}</td>
+                                <td hidden>Rp {{ number_format($item->harga_normal, 2, ',', '.') }}</td>
+                                <td hidden>Rp {{ number_format($item->harga_tebus, 2, ',', '.') }}</td>
                                 <td>{{ $item->golongan_obat }}</td>
                                 {{-- <td>{{ $item->stok_sekarang}}</td> --}}
                             </tr>
@@ -652,7 +648,78 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
         </div>
     </div>
 </div>
+<div class="modal fade" id="modalriwayatresep" tabindex="-1" aria-labelledby="exampleModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">Riwayat Resep Pasien</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="v_h_r">
+                    <table class="table" id="tabelriwayatresep">
+                        <thead>
+                            <th></th>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    @foreach ($data_kunjungan as $dd)
+                                        <div class="card mt-2">
+                                            <div class="card-header">
+                                                Kunjungan ke - {{ $dd->counter }} /
+                                                {{ \Carbon\Carbon::parse($dd->tgl_masuk)->translatedFormat('d F Y') }}
+                                                <button class="btn btn-success btn-sm pilihresep"
+                                                    id_kunjungan="{{ $dd->id }}">Pilih Resep</button>
+                                                <br>
+                                            </div>
+                                            <div class="card-body">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <th>Nama Obat</th>
+                                                        <th>Jumlah</th>
+                                                        <th>Aturan Pakai</th>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach ($dataobat as $d)
+                                                            @if ($dd->id == $d->id_kunjungan)
+                                                                <tr>
+                                                                    <td>{{ $d->nama_tarif }}</td>
+                                                                    <td>{{ $d->jumlah }}</td>
+                                                                    <td>{{ $d->signa }}</td>
+                                                                </tr>
+                                                            @endif
+                                                        @endforeach
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
 <script>
+    $(function() {
+        $("#tabelriwayatresep").DataTable({
+            "responsive": true,
+            "lengthChange": false,
+            "autoWidth": false,
+            "pageLength": 4,
+            "searching": true,
+            "ordering": false,
+        })
+    });
     $(function() {
         $("#tabelriwayat").DataTable({
             "responsive": true,
@@ -757,6 +824,23 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
             }
         });
     }
+    $(".pilihresep").on('click', function(event) {
+        id_kunjungan = $(this).attr('id_kunjungan')
+        spinner = $('#loader')
+        spinner.show();
+        $.ajax({
+            type: 'post',
+            data: {
+                _token: "{{ csrf_token() }}",
+                id_kunjungan
+            },
+            url: '<?= route('ambildetailresep') ?>',
+            success: function(response) {
+                spinner.hide();
+                $('.draftbillingobat').html(response);
+            }
+        });
+    });
     $(".pilihriwayat").on('click', function(event) {
         subject = $(this).attr('subject')
         object = $(this).attr('object')
@@ -778,13 +862,13 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
         harga2 = $(this).attr('harga2')
         var wrapper = $(".draftbilling");
         $(wrapper).append(
-            '<div class="row text-xs"><div class="form-group col-md-6"><label for="">Nama Tarif</label><input readonly type="" class="form-control form-control-sm text-xs edit_field" id="namatarif" name="namatarif" value="' +
+            '<div class="row text-xs"><div class="form-group col-md-4"><label for="">Nama Tarif</label><input readonly type="" class="form-control form-control-sm text-xs edit_field" id="namatarif" name="namatarif" value="' +
             nama +
             '"><input   hidden readonly type="" class="form-control form-control-sm" id="idtarif" name="idtarif" value="' +
             idtarif +
             '"><input   hidden readonly type="" class="form-control form-control-sm" id="harga2" name="harga2" value="' +
             harga2 +
-            '"></div><div class="form-group col-md-4"><label for="">Harga</label><input readonly type="" class="form-control form-control-sm text-xs edit_field" id="harga" name="harga" value="' +
+            '"></div><div class="form-group col-md-2"><label for="">QTY</label><input type="" class="form-control form-control-sm text-xs edit_field" id="qty" name="qty" value="1"></div><div class="form-group col-md-4"><label for="">Harga</label><input readonly type="" class="form-control form-control-sm text-xs edit_field" id="harga" name="harga" value="' +
             harga1 +
             '"></div><i class="bi bi-x-square remove_field form-group col-md-1 text-danger" kode2=""></i></div>'
         );

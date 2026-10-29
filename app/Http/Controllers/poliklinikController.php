@@ -72,11 +72,10 @@ class poliklinikController extends Controller
             ->join('ts_layanan_detail as b', 'a.id', '=', 'b.id_header')
             ->join('ts_kunjungan as c', 'c.id', '=', 'a.id_kunjungan')
             ->join('mt_barang_np_medika as d', 'b.kode_barang', '=', 'd.id')
-            ->where('a.id_kunjungan', $maxKunjunganId)
+            ->where('c.nomor_rm', $nomor_rm)
             ->where('a.keterangan', 'OBAT')
             ->where('b.status_layanan', '!=', 3)
             ->get();
-        // dd($dataobat);
         return view('Poliklinik.form_erm_poliklinik', compact([
             'mt_pasien',
             'data_kunjungan',
@@ -84,6 +83,21 @@ class poliklinikController extends Controller
             'tarif',
             'idkunjungan',
             'mt_barang',
+            'dataobat'
+        ]));
+    }
+    public function ambildetailresep(Request $request)
+    {
+        $dataobat = DB::table('ts_layanan_header as a')
+            ->select('a.*', 'b.keterangan as keterangan_obat', 'c.nomor_rm', 'b.nama_tarif', 'b.kode_barang', 'b.jumlah', 'b.signa', 'b.status_paket', 'd.golongan_obat')
+            ->join('ts_layanan_detail as b', 'a.id', '=', 'b.id_header')
+            ->join('ts_kunjungan as c', 'c.id', '=', 'a.id_kunjungan')
+            ->join('mt_barang_np_medika as d', 'b.kode_barang', '=', 'd.id')
+            ->where('a.id_kunjungan', $request->id_kunjungan)
+            ->where('a.keterangan', 'OBAT')
+            ->where('b.status_layanan', '!=', 3)
+            ->get();
+        return view('Poliklinik.form_pilih_resep', compact([
             'dataobat'
         ]));
     }
@@ -199,12 +213,13 @@ class poliklinikController extends Controller
                     'id_tarif' => $t['idtarif'],
                     'nama_tarif' => $t['namatarif'],
                     'harga_satuan' => $t['harga2'],
-                    'jumlah' => 1,
-                    'subtotal' => $t['harga2'],
+                    'jumlah' => $t['qty'],
+                    'subtotal' => $t['harga2'] * $t['qty'],
                     'status_layanan' => 1,
                 ];
                 model_ts_layanan_detail::create($data_detail);
-                $total_tagihan = $total_tagihan + $t['harga2'];
+                $subtotal = $t['harga2'] * $t['qty'];
+                $total_tagihan = $total_tagihan + $subtotal;
             }
             model_ts_layanan_header::where('id', $h->id)->update(['total_tagihan' => $total_tagihan, 'status_layanan' => 1]);
         }
