@@ -68,8 +68,8 @@
     <!-- Header Klinik / Rumah Sakit -->
     <div class="text-center">
         <h3 style="margin: 0; text-transform: uppercase;">NP MEDIKA</h3>
-        <p style="margin: 2px 0;">Jl. Kesehatan No. 123, Jakarta</p>
-        <p style="margin: 2px 0;">Telp: (021) 12345678</p>
+        <p style="margin: 2px 0;">Kalimaro / Jl. Pangeran Sutajaya, Kec. Gebang, Kabupaten Cirebon <br>Jawa Barat 45191</p>
+        <p style="margin: 2px 0;">Telp: +62 857-9789-4381</p>
     </div>
 
     <div class="line"></div>

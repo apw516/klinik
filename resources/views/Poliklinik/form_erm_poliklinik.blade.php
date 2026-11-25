@@ -725,7 +725,7 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
             "responsive": true,
             "lengthChange": false,
             "autoWidth": false,
-            "pageLength": 2,
+            "pageLength": 5,
             "searching": true,
             "ordering": false,
         })
@@ -735,7 +735,7 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
             "responsive": true,
             "lengthChange": false,
             "autoWidth": false,
-            "pageLength": 2,
+            "pageLength": 8,
             "searching": true,
             "ordering": false,
         })

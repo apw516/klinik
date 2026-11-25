@@ -71,14 +71,14 @@
                     </a>
                 </li>
                 <li  @if(auth()->user()->hak_akses == 3 ) hidden @endif class="nav-header">Kasir</li>
-                <li  @if(auth()->user()->hak_akses == 3 || auth()->user()->hak_akses == 2 ) hidden @endif class="nav-item">
+                <li  @if(auth()->user()->hak_akses == 3 ) hidden @endif class="nav-item">
                     <a href="{{ route('indexdatapasienkasirfarmasi') }}"
                         class="nav-link @if ($menu == 'indexdatapasienkasirfarmasi') active @endif">
                         <i class="nav-icon bi bi-file-bar-graph-fill"></i>
                         <p>Data Pasien</p>
                     </a>
                 </li>
-                <li @if(auth()->user()->hak_akses == 3 || auth()->user()->hak_akses == 2 ) hidden @endif class="nav-item">
+                <li @if(auth()->user()->hak_akses == 3 ) hidden @endif class="nav-item">
                     <a href="{{ route('indexlogsesikasir') }}"
                         class="nav-link @if ($menu == 'indexlogsesikasir') active @endif">
                         <i class="nav-icon bi bi-file-bar-graph-fill"></i>
@@ -92,7 +92,7 @@
                         <p>Log Transaksi Kasir</p>
                     </a>
                 </li>
-                <li @if(auth()->user()->hak_akses == 3 || auth()->user()->hak_akses == 2 ) hidden @endif class="nav-item">
+                <li @if(auth()->user()->hak_akses == 3 ) hidden @endif class="nav-item">
                     <a href="{{ route('indexriwayattagihan') }}"
                         class="nav-link @if ($menu == 'indexriwayatpembayaran') active @endif">
                         <i class="nav-icon bi bi-file-bar-graph-fill"></i>
