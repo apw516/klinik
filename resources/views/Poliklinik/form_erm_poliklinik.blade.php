@@ -42,6 +42,10 @@
                         <td>{{ $mt_pasien[0]->jenis_kelamin }}</td>
                     </tr>
                     <tr>
+                        <td>Pekerjaan</td>
+                        <td>{{ $mt_pasien[0]->nomor_asuransi }}</td>
+                    </tr>
+                    <tr>
                         <td>Alamat</td>
                         <td>{{ $mt_pasien[0]->alamat_domisili }}</td>
                     </tr>
