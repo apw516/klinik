@@ -30,12 +30,12 @@ class poliklinikController extends Controller
     {
         $tanggalawal = $request->tanggalawal;
         $tanggalakhir = $request->tanggalakhir;
-        $data = db::select('select a.*,b.nomor_antrian,d.nama_pasien,c.nama_unit,e.nama_lengkap as nama_dokter ,a.status_kunjungan from ts_kunjungan a 
+        $data = db::select('select a.*,b.nomor_antrian,d.nama_pasien,c.nama_unit,e.nama_lengkap as nama_dokter ,a.status_kunjungan,time(tgl_selesai_periksa) as time from ts_kunjungan a 
         left join ts_antrian_pasien b on a.id = b.id_kunjungan 
         left join master_unit c on a.unit_tujuan = c.id 
         left join master_pasien d on a.nomor_rm = d.nomor_rm
         left join master_pegawai e on a.dokter = e.id        
-        where date(tgl_masuk) between ?  and ? and unit_tujuan != ? and a.status_kunjungan != ?', [$tanggalawal, $tanggalakhir, 5, 3]);
+        where date(tgl_masuk) between ?  and ? and unit_tujuan != ? and a.status_kunjungan != ? order by id asc', [$tanggalawal, $tanggalakhir, 5, 3]);
         return view('Poliklinik.tabel_data_pasien', compact([
             'data'
         ]));
@@ -178,6 +178,7 @@ class poliklinikController extends Controller
                 $planning = $planning . ' / ' . $namabarang . ' Jumlah :' . $qty . ' Aturan Pakai : ' . $aturan_pakai;
             }
         }
+        $datenow = Carbon::now()->toDateTimeString();
         $dataup = [
             'SUBJECT' => $dataSet['subject'],
             'OBJECT' => $dataSet['object'],
@@ -185,7 +186,8 @@ class poliklinikController extends Controller
             'PLANNING' => $dataSet['planning'] . $planning,
             'namadiagnosa' => $dataSet['namadiagnosa'],
             'kodediagnosa' => $dataSet['kodediagnosa'],
-            'status_periksa' => 2
+            'status_periksa' => 2,
+            'tgl_selesai_periksa' => $datenow
         ];
         $data_kunjungan = db::select('select * from ts_kunjungan where id = ?', [$dataSet['idkunjungan']]);
         $mt_pasien = db::select('select * from master_pasien where nomor_rm = ? ', [$data_kunjungan[0]->nomor_rm]);

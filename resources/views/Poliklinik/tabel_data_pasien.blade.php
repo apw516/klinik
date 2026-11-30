@@ -7,6 +7,7 @@
         <th>Unit</th>
         <th>Dokter</th>
         <th>Keluhan</th>
+        <th>Jam diperiksa</th>
         <th>Status</th>
         <th class="text-center">Action</th>
     </thead>
@@ -26,11 +27,12 @@
                 </td>
                 <td>{{ $item->nama_dokter }}</td>
                 <td>{{ $item->keluhan_utama }}</td>
+                <td>{{ \Carbon\Carbon::parse($item->time)->format('H:i') }}</td>
                 <td>
                     @if ($item->status_periksa == 1)
                         <i class="bi bi-clipboard-check-fill text-danger"></i> Belum diperiksa
                     @else
-                        <i class="bi bi-clipboard-check-fill text-success"></i> Sudah diperiksa
+                        <i class="bi bi-clipboard-check-fill text-success"></i> Sudah diperiksa <br>
                     @endif
                 </td>
                 <td class="text-center">

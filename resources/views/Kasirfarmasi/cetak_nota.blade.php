@@ -77,6 +77,10 @@
     <!-- Informasi Transaksi -->
     <table>
         <tr>
+            <td>No. Antrian</td>
+            <td>: {{ $antrian->nomor_antrian ?? $header->id }}</td>
+        </tr>
+        <tr>
             <td>No. Nota</td>
             <td>: {{ $header->kode_transaksi ?? $header->id }}</td>
         </tr>
@@ -85,8 +89,16 @@
             <td>: {{ date('d/m/Y H:i', strtotime($header->created_at ?? now())) }}</td>
         </tr>
         <tr>
-            <td>Kasir</td>
-            <td>: {{ $header->created_by ?? 'Kasir' }}</td>
+            <td>Nama Pasien</td>
+            <td>: {{ $datapx->nama_pasien ?? 'Kasir' }}</td>
+        </tr>
+        <tr>
+            <td>Alamat</td>
+            <td>: {{ $datapx->alamat_ktp ?? 'Kasir' }}  / {{ $datapx->alamat_domisili }}</td>
+        </tr>
+        <tr>
+            <td>Petugas</td>
+            <td>: {{ $header->created_by ?? 'Kasir' }} ( @if($header->metode_pembayaran == 2) Transfer @else Tunai @endif )</td>
         </tr>
     </table>
 

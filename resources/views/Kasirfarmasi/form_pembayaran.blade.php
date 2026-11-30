@@ -67,6 +67,17 @@
                             <span id="label_asli" class="fw-semibold" hidden>0</span>
                         </div>
                     </div>
+                    <div class="col-sm-4 col-md-3">
+                        <div class="form-group">
+                            <label for="metode_pembayaran"
+                                class="form-label fw-bold text-primary small text-uppercase">Metode Pembayaran</label>
+                            <select class="form-select form-select-sm border-primary fw-bold text-primary fs-6"
+                                id="metode_pembayaran" name="metode_pembayaran">
+                                <option value="1" selected>TUNAI</option>
+                                <option value="2">NON TUNAI (TRANSFER)</option>
+                            </select>
+                        </div>
+                    </div>
                     <div class="col-md-3 col-sm-12">
                         <button class="btn btn-primary btn-sm w-100 fw-bold shadow-sm py-2" id="tombolbayar"
                             onclick="bayartagihan()">
@@ -101,8 +112,8 @@
                     <tbody>
                         @foreach ($tarif as $t)
                             <tr class="pilihtarif" idtarif="{{ $t->id }}"
-                                harga1="Rp. {{ number_format($t->harga, 0, ',', '.') }}"
-                                harga2="{{ $t->harga }}" nama="{{ $t->nama_tarif }}">
+                                harga1="Rp. {{ number_format($t->harga, 0, ',', '.') }}" harga2="{{ $t->harga }}"
+                                nama="{{ $t->nama_tarif }}">
                                 <td>{{ $t->nama_tarif }}</td>
                                 {{-- <td>{{ $t->jenis_tarif }}</td> --}}
                                 <td>Rp {{ number_format($t->harga, 0, ',', '.') }}</td>
@@ -243,7 +254,7 @@
         let bayar = parseInt($('#uangbayarasli').val()) || 0;
         let tagihan = parseInt($('#totaltagihanasli').val()) || 0;
         let diskon = parseInt($('#diskon').val().replace(/[^,\d]/g, '')) || 0;
-
+        metode_pembayaran = $('#metode_pembayaran').val()
         let sisaTagihan = tagihan - diskon;
 
         if (bayar < sisaTagihan) {
@@ -274,6 +285,7 @@
         let totaltagihanasli = $('#totaltagihanasli').val();
         let uangbayarasli = $('#uangbayarasli').val();
         let diskon = $('#diskon').val();
+        let metode_pembayaran = $('#metode_pembayaran').val();
         let idkunjungan = $('#idkunjungan').val();
         let spinner = $('#loader');
 
@@ -288,7 +300,8 @@
                 totaltagihanasli: totaltagihanasli,
                 uangbayarasli: uangbayarasli,
                 diskon: diskon,
-                idkunjungan: idkunjungan
+                idkunjungan: idkunjungan,
+                metode_pembayaran: metode_pembayaran
             },
             url: '{{ route('simpanpembayaran') }}',
             error: function() {

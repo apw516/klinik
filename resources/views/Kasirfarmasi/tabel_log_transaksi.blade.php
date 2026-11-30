@@ -11,11 +11,14 @@
             <th class="text-end">Diskon</th>
             <th class="text-end">Kembalian</th>
             <th class="text-end">Total Tagihan</th>
+            <th class="text-end">Metode Pembayaran</th>
             <th class="text-center">Aksi</th>
         </tr>
     </thead>
     <tbody>
         @php $grandTotal = 0; @endphp
+        @php $grandTotalTF = 0; @endphp
+        @php $grandTotalTUNAI = 0; @endphp
         @forelse($data as $key => $d)
             @php $grandTotal += $d->total_neto; @endphp
             <tr>
@@ -27,7 +30,7 @@
                     <small class="text-muted">{{ $d->nama_pasien }}</small>
                 </td>
                 {{-- <td><span class="badge bg-info text-dark">{{ $d->nama_unit }}</span></td> --}}
-                
+
                 <td class="text-end fw-bold text-dark">
                     {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($d->total_bruto, 0, ',', '.') }}
                 </td>
@@ -43,10 +46,17 @@
                 <td class="text-end text-danger">
                     {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($d->total_neto, 0, ',', '.') }}
                 </td>
-                
+                <td>
+                    @if ($d->metode_pembayaran == '2')
+                        Transfer
+                    @else
+                        Tunai
+                    @endif
+                </td>
                 <td class="text-center">
                     <div class="btn-group" role="group" aria-label="Basic example">
-                        <button @if(auth()->user()->hak_akses == 2) disabled @endif type="button" class="btn btn-danger returpembayaran" idheader="{{ $d->idtx }}"
+                        <button @if (auth()->user()->hak_akses == 2) disabled @endif type="button"
+                            class="btn btn-danger returpembayaran" idheader="{{ $d->idtx }}"
                             idtrans="{{ $d->id_transaksi }}"><i class="bi bi-x-square"></i></button>
                         <button type="button" class="btn btn-info detailpembayaran" idheader="{{ $d->idtx }}"
                             idtrans="{{ $d->id_transaksi }}" data-bs-toggle="modal" data-bs-target="#modaldt"><i
@@ -55,6 +65,15 @@
                     </div>
                 </td>
             </tr>
+            @if ($d->metode_pembayaran == 2)
+                @php
+                    $grandTotalTF += $d->total_neto;
+                @endphp
+            @else
+                @php
+                    $grandTotalTUNAI += $d->total_neto;
+                @endphp
+            @endif
         @empty
             <tr>
                 <td colspan="10" class="text-center py-4 text-muted italic">Data tidak ditemukan untuk periode ini.
@@ -64,8 +83,22 @@
     </tbody>
     <tfoot class="table-secondary">
         <tr>
-            <th colspan="5" class="text-end">TOTAL PENDAPATAN :</th>
-            <th class="text-end">
+            <th colspan="5" class="text-end">TOTAL PENDAPATAN TUNAI:</th>
+            <th class="text-center" colspan="4">
+                {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($grandTotalTUNAI, 0, ',', '.') }}
+            </th>
+            <th colspan="4"></th>
+        </tr>
+        <tr>
+            <th colspan="5" class="text-end">TOTAL PENDAPATAN TRANSFER / NON TUNAI:</th>
+            <th class="text-center" colspan="4">
+                {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($grandTotalTF, 0, ',', '.') }}
+            </th>
+            <th colspan="4"></th>
+        </tr>
+        <tr>
+            <th colspan="5" class="text-end">GRAND TOTAL PENDAPATAN :</th>
+            <th class="text-center" colspan="4">
                 {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($grandTotal, 0, ',', '.') }}
             </th>
             <th colspan="4"></th>
@@ -97,7 +130,7 @@
     $(".detailpembayaran").on('click', function(event) {
         idheader = $(this).attr('idheader')
         idtrans = $(this).attr('idtrans')
-        
+
         spinner = $('#loader')
         spinner.show();
         $.ajax({
@@ -106,7 +139,8 @@
             dataType: 'json',
             data: {
                 _token: "{{ csrf_token() }}",
-                idheader,idtrans
+                idheader,
+                idtrans
             },
             url: '<?= route('detailpembayaran') ?>',
             error: function(data) {

@@ -135,6 +135,7 @@ Route::post('/ambildataorderresep', [kasirFarmasiController::class, 'ambildataor
 Route::post('/ambildatatagihan', [kasirFarmasiController::class, 'ambildatatagihan'])->name('ambildatatagihan');
 Route::post('/terimaresep', [kasirFarmasiController::class, 'terimaresep'])->name('terimaresep');
 Route::post('/simpanpembayaran', [kasirFarmasiController::class, 'simpanpembayaran'])->name('simpanpembayaran');
+Route::post('/simpanpengeluaran', [kasirFarmasiController::class, 'simpanpengeluaran'])->name('simpanpengeluaran');
 Route::post('/returorderobat', [kasirFarmasiController::class, 'returorderobat'])->name('returorderobat');
 Route::post('/returlayanan', [kasirFarmasiController::class, 'returlayanan'])->name('returlayanan');
 Route::post('/returpembayaran', [kasirFarmasiController::class, 'returpembayaran'])->name('returpembayaran');
@@ -143,8 +144,10 @@ Route::post('/detailtagihan', [kasirFarmasiController::class, 'detailtagihan'])-
 Route::post('/savenewbill', [kasirFarmasiController::class, 'savenewbill'])->name('savenewbill');
 Route::post('/saveobt', [kasirFarmasiController::class, 'saveobt'])->name('saveobt');
 Route::post('/berikanobatpasien', [kasirFarmasiController::class, 'berikanobatpasien'])->name('berikanobatpasien');
+Route::post('/detailpengeluaran', [kasirFarmasiController::class, 'detailpengeluaran'])->name('detailpengeluaran');
 Route::get('/kartu-stok.data', [kasirFarmasiController::class, 'getKartuStok'])->name('kartu-stok.data');
 Route::get('/kasir/cetak-struk/{idheader}', [kasirFarmasiController::class, 'cetaknotakasir'])->name('kasir/cetak-struk');
-
+Route::post('/pengeluaran/hapus', [kasirFarmasiController::class, 'hapusPengeluaran'])
+    ->name('pengeluaran.destroy');
 
 Route::get('/layanan/check-payment-count', [kasirFarmasiController::class, 'checkPaymentCount'])->name('layanan.checkPaymentCount');

@@ -233,7 +233,7 @@ class kasirFarmasiController extends Controller
                 'd.nama_lengkap',
                 'e.nama_unit'
             )
-            ->get();
+            ->orderBy('b.id', 'asc')->get();
 
         return view('Kasirfarmasi.tabel_data_pasien', compact([
             'data'
@@ -257,12 +257,13 @@ class kasirFarmasiController extends Controller
                 'b.tgl_masuk',
                 'c.nomor_rm',
                 'c.nama_pasien',
+                'a.metode_pembayaran'
             )
             ->join('ts_kunjungan as b', 'a.id_kunjungan', '=', 'b.id')
             ->join('master_pasien as c', 'b.nomor_rm', '=', 'c.nomor_rm')
             ->where('a.status', 1)
             ->whereBetween('a.tgl_transaksi', [$tanggalAwal, $tanggalAkhir])
-            ->orderBy('a.tgl_transaksi', 'desc')
+            ->orderBy('a.tgl_transaksi', 'asc')
             ->get();
         return view('Kasirfarmasi.tabel_log_transaksi', compact([
             'data'
@@ -272,6 +273,19 @@ class kasirFarmasiController extends Controller
     {
         $tanggalAwal = $request->tanggalawal . ' 00:00:00';
         $tanggalAkhir = $request->tanggalakhir . ' 23:59:59';
+        // $data = DB::table('ts_log_sesi_kasir as a')
+        //     ->select(
+        //         'a.id as idtx',
+        //         'a.nama_user',
+        //         'a.tgl_mulai',
+        //         'a.tgl_selesai',
+        //         'a.saldo_awal',
+        //         'a.saldo_akhir',
+        //         'a.status'
+        //     )
+        //     ->whereBetween('a.tgl_mulai', [$tanggalAwal, $tanggalAkhir])
+        //     ->orderBy('a.id', 'desc')
+        //     ->get();
         $data = DB::table('ts_log_sesi_kasir as a')
             ->select(
                 'a.id as idtx',
@@ -280,7 +294,12 @@ class kasirFarmasiController extends Controller
                 'a.tgl_selesai',
                 'a.saldo_awal',
                 'a.saldo_akhir',
-                'a.status'
+                'a.status',
+                DB::raw("COALESCE((
+            SELECT SUM(p.total)
+            FROM tabel_transaksi_pengeluaran as p
+            WHERE p.id_sesi_kasir = a.id
+        ), 0) as pengeluaran")
             )
             ->whereBetween('a.tgl_mulai', [$tanggalAwal, $tanggalAkhir])
             ->orderBy('a.id', 'desc')
@@ -328,6 +347,51 @@ class kasirFarmasiController extends Controller
             'idkunjungan',
             'mt_barang'
         ]));
+    }
+    public function detailpengeluaran(Request $request)
+    {
+        $idsesikasir = $request->idsesikasir;
+        $detail = DB::table('tabel_transaksi_pengeluaran as p')
+            ->leftJoin('user as u', 'p.pic', '=', 'u.id')
+            ->select(
+                'p.*',
+                'u.nama as nama_pic' // Sesuaikan 'name' dengan kolom nama di tabel user Anda
+            )
+            ->where('p.id_sesi_kasir', $idsesikasir)
+            ->orderBy('p.id', 'desc')
+            ->get();
+        return view('Kasirfarmasi.detailpengeluaran', compact([
+            'detail'
+        ]));
+    }
+    public function hapusPengeluaran(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
+
+        try {
+            $deleted = DB::table('tabel_transaksi_pengeluaran')
+                ->where('id', $request->id)
+                ->delete();
+
+            if ($deleted === 0) {
+                return response()->json([
+                    'status'  => false,
+                    'message' => 'Data pengeluaran tidak ditemukan.',
+                ], 404);
+            }
+
+            return response()->json([
+                'status'  => true,
+                'message' => 'Data pengeluaran berhasil dihapus.',
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Gagal menghapus data: ' . $e->getMessage(),
+            ], 500);
+        }
     }
     public function ambildataorderobat(Request $request)
     {
@@ -479,6 +543,7 @@ class kasirFarmasiController extends Controller
         $idkunjungan = $request->idkunjungan;
         $totalbruto = $request->totaltagihanasli;
         $bayar = $request->uangbayarasli;
+        $metode_pembayaran = $request->metode_pembayaran;
         $diskon = $request->diskon ?? 0;
         // Hitung Netto
         $diskontunai = ($diskon != 0) ? ($totalbruto * $diskon / 100) : 0;
@@ -496,22 +561,24 @@ class kasirFarmasiController extends Controller
         $kembalian = $bayar - $totalNetto;
         $now = Carbon::now();
         $datenow = Carbon::now()->format('Y-m-d');
+        $datenow2 = Carbon::now()->toDateTimeString();
+
         $cek_sesi = db::select('select * from ts_log_sesi_kasir where id_user = ? and status = ? and date(tgl_mulai) = ?', [auth()->user()->id, 1, $datenow]);
         // 2. Persiapan Data Header
         $dataheader2 = [
             'id_transaksi'  => $this->generateNoTransaksi(),
             'id_kunjungan'  => $idkunjungan,
-            'tgl_transaksi' => $now,
+            'tgl_transaksi' => $datenow2,
             'total_bruto'   => $totalbruto,
             'total_diskon'  => $diskontunai,
             'total_neto'    => $totalNetto,
             'bayar'         => $bayar,
             'kembalian'     => $kembalian,
             'pic'           => auth()->user()->id,
-            'tgl_entry'     => $now,
-            'id_sesi'       => $cek_sesi[0]->id
+            'tgl_entry'     => $datenow2,
+            'id_sesi'       => $cek_sesi[0]->id,
+            'metode_pembayaran'       => $metode_pembayaran,
         ];
-
         // 3. Ambil Data Layanan & Kunjungan
         $dataLayanan = DB::select(
             '
@@ -1257,7 +1324,9 @@ class kasirFarmasiController extends Controller
         $header = DB::table('ts_transaksi_kasir_header')
             ->where('id', $id)
             ->first();
-
+        $id_kunjungan = $header->id_kunjungan;
+        $antrian = db::table('ts_antrian_pasien')->where('id_kunjungan', $id_kunjungan)->get()->first();
+        $datapx = db::table('master_pasien')->where('nomor_rm', $antrian->nomor_rm)->get()->first();
         if (!$header) {
             abort(404, 'Data transaksi tidak ditemukan.');
         }
@@ -1269,7 +1338,7 @@ class kasirFarmasiController extends Controller
             ->where('a.id_header', $id)
             ->sum('a.subtotal'); // Sesuaikan 'total_tarif' dengan nama kolom harga di tabel Anda
 
-        return view('Kasirfarmasi.cetak_nota', compact('header', 'totalPaket'));
+        return view('Kasirfarmasi.cetak_nota', compact('header', 'totalPaket', 'antrian', 'datapx'));
     }
     public function checkPaymentCount()
     {
@@ -1281,5 +1350,26 @@ class kasirFarmasiController extends Controller
         return response()->json([
             'total' => $count
         ]);
+    }
+    public function simpanpengeluaran(Request $request)
+    {
+        $idsesikasir1 = $request->idsesikasir1;
+        $realpengeluaran = $request->realpengeluaran;
+        $keteranganpengeluaran = $request->keteranganpengeluaran;
+        $datenow = Carbon::now()->toDateTimeString();
+        $datasave = [
+            'id_sesi_kasir' => $idsesikasir1,
+            'total' => $realpengeluaran,
+            'keterangan' => $keteranganpengeluaran,
+            'tgl_entry' => $datenow,
+            'pic' => auth()->user()->id,
+        ];
+        db::table('tabel_transaksi_pengeluaran')->insert($datasave);
+        $data2 = [
+            'kode' => 200,
+            'message' => 'data berhasil disimpan'
+        ];
+        echo json_encode($data2);
+        die;
     }
 }

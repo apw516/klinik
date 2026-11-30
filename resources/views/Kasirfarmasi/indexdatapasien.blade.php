@@ -65,6 +65,9 @@
                         <div class="card-footer">
                             <button class="btn btn-warning mr-4 ml-5 tutupsesi" idsesi="{{ $sesiAktif->id }}">Tutup Sesi
                             </button>
+                            <button class="btn btn-danger mr-4 ml-5 catatpengeluaran" idsesi="{{ $sesiAktif->id }}"
+                                data-bs-toggle="modal" data-bs-target="#exampleModal">Catat Pengeluaran Uang
+                            </button>
                         </div>
                     </div>
                     <div class="card">
@@ -167,6 +170,37 @@
             </div>
         </div>
     </div>
+    <!-- Modal -->
+    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Catat Pengeluaran Uang</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="" class="formpengeluaran">
+                        <input hidden type="text" id="idsesikasir1" value="">
+                        <div class="mb-3">
+                            <label for="exampleFormControlInput1" class="form-label">Jumlah</label>
+                            <input type="text" class="form-control" id="displaypengeluaran"
+                                placeholder="Ketik jumlah uang yang keluar ...">
+                            <input hidden type="text" class="form-control" id="realpengeluaran"
+                                placeholder="Ketik jumlah uang yang keluar ...">
+                        </div>
+                        <div class="mb-3">
+                            <label for="exampleFormControlTextarea1" class="form-label">Keterangan</label>
+                            <textarea class="form-control" id="keteranganpengeluaran" name="keteranganpengeluaran" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="simpanpengeluaran()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
     <script>
         $(document).ready(function() {
             tampilkandatapasien()
@@ -260,10 +294,20 @@
 
         $(document).ready(function() {
 
+            const inputMask1 = document.getElementById('displaypengeluaran');
+            const inputAsli1 = document.getElementById('realpengeluaran');
+            const labelAsli1 = document.getElementById('label_asli');
+
             const inputMask = document.getElementById('saldoawaldisp');
             const inputAsli = document.getElementById('saldoawal');
             const labelAsli = document.getElementById('label_asli');
 
+            inputMask1.addEventListener('keyup', function() {
+                let nominal = this.value.replace(/[^,\d]/g, '').toString();
+                inputAsli1.value = nominal;
+                labelAsli1.innerText = nominal ? formatRupiah(nominal) : '0';
+                this.value = nominal ? formatRupiah(nominal) : '';
+            });
             inputMask.addEventListener('keyup', function() {
                 let nominal = this.value.replace(/[^,\d]/g, '').toString();
                 inputAsli.value = nominal;
@@ -310,7 +354,7 @@
                         url: '<?= route('tutupsesikasir') ?>',
                         errir: function(response) {
                             spinner.hide();
-        
+
                         },
                         success: function(response) {
                             spinner.hide();
@@ -320,5 +364,73 @@
                 }
             });
         });
+        $(".catatpengeluaran").on('click', function(event) {
+            idsesi = $(this).attr('idsesi')
+            $('#idsesikasir1').val(idsesi)
+        });
+
+        function simpanpengeluaran() {
+            Swal.fire({
+                title: "Anda yakin ?",
+                text: "data pengeluaran akan disimpan ... ?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#0d6efd",
+                cancelButtonColor: "#6c757d",
+                confirmButtonText: "Ya, simpan!"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    save();
+                }
+            });
+        }
+
+        function save() {
+            let idsesikasir1 = $('#idsesikasir1').val();
+            let realpengeluaran = $('#realpengeluaran').val();
+            let keteranganpengeluaran = $('#keteranganpengeluaran').val();
+            let spinner = $('#loader');
+            spinner.show();
+            $.ajax({
+                async: true,
+                type: 'post',
+                dataType: 'json',
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    idsesikasir1: idsesikasir1,
+                    realpengeluaran: realpengeluaran,
+                    keteranganpengeluaran: keteranganpengeluaran
+                },
+                url: '{{ route('simpanpengeluaran') }}',
+                error: function() {
+                    spinner.hide();
+                    $('#tombolbayar').prop('disabled', false);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'System Error',
+                        text: 'Gagal mengeksekusi data transaksi.'
+                    });
+                },
+                success: function(response) {
+                    spinner.hide();
+                    if (response.kode == '500') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Validasi Gagal',
+                            text: response.message,
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: "success",
+                            title: "Pembayaran Sukses!",
+                            text: "Data tersimpan. Silakan cetak bukti transaksi.",
+                            showConfirmButton: true,
+                            confirmButtonColor: "#198754"
+                        });
+                       location.reload()
+                    }
+                }
+            });
+        }
     </script>
 @endsection

@@ -17,13 +17,14 @@
     </div>
     <div class="app-content">
         <div class="container-fluid">
-            <button type="button" class="btn btn-outline-primary" onclick="tambahTarif()"> 
+            <button type="button" class="btn btn-outline-primary" onclick="tambahTarif()">
                 <i class="bi bi-plus" style="margin-right:8px"></i> Master Tarif Pelayanan
             </button>
             <div class="card mt-3">
-                <div class="card-header"><i class="bi bi-file-earmark-spreadsheet-fill"></i> Tabel Data Tarif Pelayanan</div>
+                <div class="card-header"><i class="bi bi-file-earmark-spreadsheet-fill"></i> Tabel Data Tarif Pelayanan
+                </div>
                 <div class="card-body">
-                    <table id="tabelprovinsi" class="table table-sm table-bordered">
+                    <table id="tabel_tarif_pelayanan" class="table table-sm table-bordered">
                         <thead>
                             <th>ID</th>
                             <th>Nama Tarif</th>
@@ -37,7 +38,8 @@
                                     <td>{{ $d->nama_tarif }}</td>
                                     <td>Rp {{ number_format($d->harga, 0, ',', '.') }}</td>
                                     <td>
-                                        <button class="btn btn-warning btn-sm" onclick="editTarif({{ $d->id }}, '{{ $d->nama_tarif }}', '{{ $d->harga }}')">
+                                        <button class="btn btn-warning btn-sm"
+                                            onclick="editTarif({{ $d->id }}, '{{ $d->nama_tarif }}', '{{ $d->harga }}')">
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
                                         <button class="btn btn-danger btn-sm" onclick="hapusTarif({{ $d->id }})">
@@ -65,7 +67,7 @@
                     <form class="formtambahtarif" id="formTarif">
                         <!-- Input ID untuk penanda Mode Edit -->
                         <input type="hidden" id="id_tarif" name="id_tarif">
-                        
+
                         <div class="mb-3">
                             <label for="nama_tarif" class="form-label">Nama Tarif</label>
                             <input type="text" class="form-control" id="nama_tarif" name="nama_tarif">
@@ -85,7 +87,18 @@
             </div>
         </div>
     </div>
+    <!-- CSS DataTables Buttons -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
 
+    <!-- JS pendukung Excel & PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+    <!-- JS DataTables Buttons -->
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
     <script>
         // Reset form untuk mode Tambah Data
         function tambahTarif() {
@@ -131,9 +144,9 @@
             let namatarif = $('#nama_tarif').val();
             let tarif = $('#tarifasli').val();
             let spinner = $('#loader');
-            
+
             // Tentukan URL berdasarkan mode (Tambah atau Update)
-            let targetUrl = id ? '{{ route("updatetarif") }}' : '{{ route("simpantarifbaru") }}';
+            let targetUrl = id ? '{{ route('updatetarif') }}' : '{{ route('simpantarifbaru') }}';
 
             spinner.show();
             $.ajax({
@@ -198,7 +211,7 @@
                             _token: "{{ csrf_token() }}",
                             id: id
                         },
-                        url: '{{ route("hapustarif") }}',
+                        url: '{{ route('hapustarif') }}',
                         error: function() {
                             spinner.hide();
                             Swal.fire({
@@ -232,13 +245,31 @@
         }
 
         $(function() {
-            $("#tabelprovinsi").DataTable({
+            $("#tabel_tarif_pelayanan").DataTable({
                 "responsive": true,
                 "lengthChange": false,
                 "autoWidth": false,
                 "pageLength": 12,
                 "searching": true,
                 "ordering": false,
+                "dom": "<'row mb-2'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row mt-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                "buttons": [{
+                        extend: 'excelHtml5',
+                        text: 'Export Excel',
+                        title: 'Data Tarif',
+                        className: 'btn btn-success btn-sm'
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        text: 'Export PDF',
+                        title: 'Data Tarif',
+                        orientation: 'portrait', // atau 'landscape' jika kolom banyak
+                        pageSize: 'A4',
+                        className: 'btn btn-danger btn-sm'
+                    }
+                ]
             });
         });
 

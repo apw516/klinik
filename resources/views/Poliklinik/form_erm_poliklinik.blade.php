@@ -613,7 +613,7 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                     <tbody>
                         @foreach ($mt_barang as $item)
                             <tr class="pilihobat" kode_barang="{{ $item->id }}"
-                                nama_barang="{{ $item->nama_barang }}" stok={{ $item->stok }}
+                                nama_barang="{{ $item->nama_barang }}" stok="{{ $item->stok }}"
                                 aturan_pakai="{{ $item->aturan_pakai }}" golobat="{{ $item->golongan_obat }}">
                                 <td>{{ $item->nama_barang }}</td>
                                 <td hidden>Rp {{ number_format($item->harga_normal, 2, ',', '.') }}</td>
