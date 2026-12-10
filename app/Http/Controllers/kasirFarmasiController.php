@@ -522,6 +522,8 @@ class kasirFarmasiController extends Controller
             ->leftJoin('mt_tarif_np_medika as d', 'b.id_tarif', '=', 'd.id')
             ->where('a.id_header', $id)
             ->get();
+
+        
         return response()->json([
             'kode' => 200,
             'status' => 'success',

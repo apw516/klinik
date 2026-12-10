@@ -83,7 +83,7 @@
                                         }
                                     @endphp
 
-                                    {{ $namaLayananTampil }}
+                                    {{ $namaLayananTampil }} | {{ $item->aturan_pakai }}
                                 </div>
                             </td>
                             <td class="text-end fw-semibold text-secondary">
