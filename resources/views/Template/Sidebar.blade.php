@@ -100,21 +100,21 @@
                     </a>
                 </li>
                 <li @if(auth()->user()->hak_akses == 3 || auth()->user()->hak_akses == 2 ) hidden @endif  class="nav-header">FARMASI</li>
-                <li @if(auth()->user()->hak_akses == 3 || auth()->user()->hak_akses == 2 ) hidden @endif  class="nav-item">
+                <li @if(auth()->user()->hak_akses == 3 || auth()->user()->hak_akses == 2 )  @endif  class="nav-item">
                     <a href="{{ route('indexorderobatpasien') }}"
                         class="nav-link @if ($menu == 'indexorderobat') active @endif">
                         <i class="nav-icon bi bi-file-bar-graph-fill"></i>
                         <p>Data Order Obat Pasien</p>
                     </a>
                 </li>
-                <li hidden @if(auth()->user()->hak_akses == 3 || auth()->user()->hak_akses == 2 ) hidden @endif  class="nav-item">
+                <li hidden @if(auth()->user()->hak_akses == 3 || auth()->user()->hak_akses == 2 )  @endif  class="nav-item">
                     <a href="{{ route('indexkartustokobat') }}"
                         class="nav-link @if ($menu == 'indexkartustokobat') active @endif">
                         <i class="nav-icon bi bi-file-bar-graph-fill"></i>
                         <p>Kartu Stok Obat</p>
                     </a>
                 </li>
-                <li hidden @if(auth()->user()->hak_akses == 3 || auth()->user()->hak_akses == 2 ) hidden @endif  class="nav-item">
+                <li hidden @if(auth()->user()->hak_akses == 3 || auth()->user()->hak_akses == 2 )  @endif  class="nav-item">
                     <a href="{{ route('indexstokpersediaan') }}"
                         class="nav-link @if ($menu == 'indexstokpersediaan') active @endif">
                         <i class="nav-icon bi bi-file-bar-graph-fill"></i>

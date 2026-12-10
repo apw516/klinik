@@ -32,19 +32,19 @@
                 {{-- <td><span class="badge bg-info text-dark">{{ $d->nama_unit }}</span></td> --}}
 
                 <td class="text-end fw-bold text-dark">
-                    {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($d->total_bruto, 0, ',', '.') }}
+                    {{ number_format($d->total_bruto, 0, ',', '.') }}
                 </td>
                 <td class="text-end text-success">
-                    {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($d->bayar, 0, ',', '.') }}
+                    {{ number_format($d->bayar, 0, ',', '.') }}
                 </td>
                 <td class="text-end text-success">
-                    {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($d->total_diskon, 0, ',', '.') }}
+                    {{ number_format($d->total_diskon, 0, ',', '.') }}
                 </td>
                 <td class="text-end text-danger">
-                    {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($d->kembalian, 0, ',', '.') }}
+                    {{ number_format($d->kembalian, 0, ',', '.') }}
                 </td>
                 <td class="text-end text-danger">
-                    {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($d->total_neto, 0, ',', '.') }}
+                    {{ number_format($d->total_neto, 0, ',', '.') }}
                 </td>
                 <td>
                     @if ($d->metode_pembayaran == '2')
