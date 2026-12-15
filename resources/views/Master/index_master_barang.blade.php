@@ -56,9 +56,8 @@
                                         <button class="btn btn-sm btn-warning editmasterbarang"
                                             idbarang="{{ $d->id }}" data-bs-toggle="modal"
                                             data-bs-target="#modaleditbarang"><i class="bi bi-pencil-square"></i></button>
-                                        <button class="btn btn-sm btn-danger hapusbarang"
-                                            namabarang="{{ $d->nama_barang }}" idbarang="{{ $d->id }}"><i
-                                                class="bi bi-trash3"></i></button>
+                                        <button class="btn btn-sm btn-danger hapusbarang" namabarang="{{ $d->nama_barang }}"
+                                            idbarang="{{ $d->id }}"><i class="bi bi-trash3"></i></button>
                                     </td>
                                 </tr>
                             @endforeach
@@ -87,29 +86,34 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="nama_generik" class="form-label small fw-bold text-secondary">Nama Display</label>
+                                <label for="nama_generik" class="form-label small fw-bold text-secondary">Nama
+                                    Display</label>
                                 <input type="text" class="form-control" id="nama_display" name="nama_display"
                                     placeholder="Contoh: PCT">
                             </div>
 
                             <div class="col-md-6">
-                                <label for="nama_pabrik" class="form-label small fw-bold text-secondary">Harga Jual Normal</label>
+                                <label for="nama_pabrik" class="form-label small fw-bold text-secondary">Harga Jual
+                                    Normal</label>
                                 <input type="text" class="form-control" id="harga_normal" name="harga_normal"
                                     placeholder="Contoh: 10000">
                             </div>
                             <div class="col-md-4">
-                                <label for="satuan_besar" class="form-label small fw-bold text-secondary">Harga Tebus</label>
+                                <label for="satuan_besar" class="form-label small fw-bold text-secondary">Harga
+                                    Tebus</label>
                                 <input type="text" class="form-control" id="harga_tebus" name="harga_tebus"
                                     placeholder="Contoh: 10000" required>
                             </div>
                             <div class="col-md-4">
-                                <label for="satuan_sedang" class="form-label small fw-bold text-secondary">Aturan Pakai</label>
+                                <label for="satuan_sedang" class="form-label small fw-bold text-secondary">Aturan
+                                    Pakai</label>
                                 <input type="text" class="form-control" id="aturan_pakai" name="aturan_pakai"
                                     placeholder=" contoh : 3x1">
                             </div>
 
                             <div class="col-md-4">
-                                <label for="satuan_kecil" class="form-label small fw-bold text-secondary">Golongan Obat</label>
+                                <label for="satuan_kecil" class="form-label small fw-bold text-secondary">Golongan
+                                    Obat</label>
                                 <input type="text" class="form-control" id="satuan_kecil" name="satuan_kecil"
                                     placeholder="Contoh: A" required>
                             </div>
@@ -147,6 +151,17 @@
             </div>
         </div>
     </div>
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
+
+    <!-- JS pendukung Excel & PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+    <!-- JS DataTables Buttons -->
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
     <style>
         .ui-autocomplete {
             z-index: 215000000 !important;
@@ -365,7 +380,32 @@
                 }
             });
         }
-        $(function() {
+        // $(function() {
+        //     $("#tabelnamagenerik").DataTable({
+        //         "responsive": true,
+        //         "lengthChange": false,
+        //         "autoWidth": false,
+        //         "pageLength": 12,
+        //         "searching": true,
+        //         "ordering": false,
+        //         "buttons": [{
+        //                 extend: 'excelHtml5',
+        //                 text: 'Export Excel',
+        //                 title: 'Data Tarif',
+        //                 className: 'btn btn-success btn-sm'
+        //             },
+        //             {
+        //                 extend: 'pdfHtml5',
+        //                 text: 'Export PDF',
+        //                 title: 'Data Tarif',
+        //                 orientation: 'portrait', // atau 'landscape' jika kolom banyak
+        //                 pageSize: 'A4',
+        //                 className: 'btn btn-danger btn-sm'
+        //             }
+        //         ]
+        //     })
+        // });
+         $(function() {
             $("#tabelnamagenerik").DataTable({
                 "responsive": true,
                 "lengthChange": false,
@@ -373,7 +413,25 @@
                 "pageLength": 12,
                 "searching": true,
                 "ordering": false,
-            })
+                "dom": "<'row mb-2'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row mt-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                "buttons": [{
+                        extend: 'excelHtml5',
+                        text: 'Export Excel',
+                        title: 'Data Tarif',
+                        className: 'btn btn-success btn-sm'
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        text: 'Export PDF',
+                        title: 'Data Tarif',
+                        orientation: 'portrait', // atau 'landscape' jika kolom banyak
+                        pageSize: 'A4',
+                        className: 'btn btn-danger btn-sm'
+                    }
+                ]
+            });
         });
     </script>
 @endsection
