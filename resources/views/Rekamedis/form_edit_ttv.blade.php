@@ -56,7 +56,7 @@
                <div class="input-group mb-3">
                    <input type="text" class="form-control" placeholder="masukan tekanan darah ..."
                        aria-label="Recipient’s username" aria-describedby="basic-addon2" name="tekanandarah"
-                       id="tekanandarah" value="{{ $data->suhu_tubuh }}">
+                       id="tekanandarah" value="{{ $data->tekanan_darah }}">
                    <span class="input-group-text" id="basic-addon2">mmHg </span>
                </div>
            </div>
@@ -74,7 +74,7 @@
                <div class="input-group mb-3">
                    <input type="text" class="form-control" placeholder="masukan frekuensi nadi ..."
                        aria-label="Recipient’s username" aria-describedby="basic-addon2" name="frekuensinadi"
-                       id="frekuensinadi" value="{{ $data->suhu_tubuh }}">
+                       id="frekuensinadi" value="{{ $data->frekuensi_nadi }}">
                    <span class="input-group-text" id="basic-addon2">x / menit </span>
                </div>
            </div>
@@ -83,7 +83,7 @@
                <div class="input-group mb-3">
                    <input type="text" class="form-control" placeholder="masukan frekuensi Nafas ..."
                        aria-label="Recipient’s username" aria-describedby="basic-addon2" name="frekuensinafas"
-                       id="frekuensinafas" value="{{ $data->suhu_tubuh }}">
+                       id="frekuensinafas" value="{{ $data->frekuensi_nafas }}">
                    <span class="input-group-text" id="basic-addon2">x / menit</span>
                </div>
            </div>
@@ -92,7 +92,7 @@
                <div class="input-group mb-3">
                    <input type="text" class="form-control" placeholder="masukan saturasi oksigen ..."
                        aria-label="Recipient’s username" aria-describedby="basic-addon2" name="saturasi_oksigen"
-                       id="saturasi_oksigen" value="{{ $data->suhu_tubuh }}">
+                       id="saturasi_oksigen" value="{{ $data->saturasi_oksigen }}">
                    <span class="input-group-text" id="basic-addon2">%</span>
                </div>
            </div>
@@ -101,7 +101,7 @@
                <div class="input-group mb-3">
                    <input type="text" class="form-control" placeholder="masukan tinggi badan ..."
                        aria-label="Recipient’s username" aria-describedby="basic-addon2" name="tinggi_badan"
-                       id="tinggi_badan" value="{{ $data->suhu_tubuh }}">
+                       id="tinggi_badan" value="{{ $data->tinggi_badan }}">
                    <span class="input-group-text" id="basic-addon2"></span>
                </div>
            </div>
@@ -110,7 +110,7 @@
                <div class="input-group mb-3">
                    <input type="text" class="form-control" placeholder="masukan berat badan ..."
                        aria-label="Recipient’s username" aria-describedby="basic-addon2" name="berat_badan"
-                       id="berat_badan" value="{{ $data->suhu_tubuh }}">
+                       id="berat_badan" value="{{ $data->berat_badan }}">
                    <span class="input-group-text" id="basic-addon2"></span>
                </div>
            </div>
