@@ -112,6 +112,7 @@ class poliklinikController extends Controller
             $value =  $nama['value'];
             $dataSet[$index] = $value;
         }
+        // dd($data2);
         foreach ($data2 as $nama2) {
             $index2 = $nama2['name'];
             $value2 = $nama2['value'];
@@ -194,7 +195,7 @@ class poliklinikController extends Controller
         $namapasien = $mt_pasien[0]->nama_pasien;
         model_ts_kunjungan::where('id', $dataSet['idkunjungan'])->update($dataup);
         model_ts_antrian::where('id_kunjungan', $dataSet['idkunjungan'])->update(['status' => 3]);
-        if (count($data2) > 0) {
+        if (count($data2) > 1) {
             $datenow = Carbon::now()->format('Y-m-d');
             $KODE = $this->generateKodeLayanan();
             $data_header = [

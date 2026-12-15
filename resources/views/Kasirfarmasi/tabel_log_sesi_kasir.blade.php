@@ -40,15 +40,15 @@
                                 Rp {{ number_format($saldoAkhir, 0, ',', '.') }}
                             </td>
                             <td class="text-end fw-bold text-danger">
-                                Rp {{ number_format($pengeluaran, 0, ',', '.') }} <br>
-                                <button class="btn btn-info btn-sm detailpengeluaran" idsesikasir="{{ $d->idtx }}"
-                                    data-bs-toggle="modal" data-bs-target="#exampleModal"><i
-                                        class="bi bi-ticket-detailed"></i></button>
+                                Rp {{ number_format($pengeluaran, 0, ',', '.') }} <br>                               
                             </td>
                             <td class="text-end fw-bold text-success">
                                 Rp {{ number_format($subtotal, 0, ',', '.') }}
                             </td>
                             <td class="text-center">
+                                 <button class="btn btn-info btn-sm detailpengeluaran" idsesikasir="{{ $d->idtx }}"
+                                    data-bs-toggle="modal" data-bs-target="#exampleModal"><i
+                                        class="bi bi-ticket-detailed"></i></button>
                                 @if ($d->status == 1)
                                     <span
                                         class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 rounded-2 tracking-wide fw-bold">
@@ -87,10 +87,10 @@
 </div>
 <!-- Modal -->
 <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalLabel">Detail pengeluaran</h1>
+                <h1 class="modal-title fs-5" id="exampleModalLabel">Detail Sesi</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">

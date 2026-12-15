@@ -85,21 +85,21 @@
         <tr>
             <th colspan="5" class="text-end">TOTAL PENDAPATAN TUNAI:</th>
             <th class="text-center" colspan="4">
-                {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($grandTotalTUNAI, 0, ',', '.') }}
+                {{ 'Rp ' . number_format($grandTotalTUNAI, 0, ',', '.') }}
             </th>
             <th colspan="4"></th>
         </tr>
         <tr>
             <th colspan="5" class="text-end">TOTAL PENDAPATAN TRANSFER / NON TUNAI:</th>
             <th class="text-center" colspan="4">
-                {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($grandTotalTF, 0, ',', '.') }}
+                {{ 'Rp ' . number_format($grandTotalTF, 0, ',', '.') }}
             </th>
             <th colspan="4"></th>
         </tr>
         <tr>
             <th colspan="5" class="text-end">GRAND TOTAL PENDAPATAN :</th>
             <th class="text-center" colspan="4">
-                {{ auth()->user()->hak_akses == 2 ? 'xxx' : 'Rp ' . number_format($grandTotal, 0, ',', '.') }}
+                {{ 'Rp ' . number_format($grandTotal, 0, ',', '.') }}
             </th>
             <th colspan="4"></th>
         </tr>

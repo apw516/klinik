@@ -554,7 +554,7 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                     <button class="btn btn-success" onclick="simpandata()"> <i class="bi bi-save me-1"></i> Simpan
                         SOAP
                     </button>
-                    <button class="btn btn-danger" onclick="kembali()"><i class="bi bi-back"></i> Batal</button>
+                    <button class="btn btn-danger" onclick="kembali()"><i class="bi bi-back"></i> Kembali</button>
                 </div>
             </div>
         </div>
@@ -606,7 +606,7 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                 <table id="tabelstok" class="table table-sm tabel-bordered table-hover">
                     <thead>
                         <th>Nama Barang</th>
-                        <th hidden>Harga Normal</th>
+                        <th>Harga Normal</th>
                         <th hidden>Harga Tebus</th>
                         <th>Golongan</th>
                     </thead>
@@ -614,9 +614,10 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                         @foreach ($mt_barang as $item)
                             <tr class="pilihobat" kode_barang="{{ $item->id }}"
                                 nama_barang="{{ $item->nama_barang }}" stok="{{ $item->stok }}"
-                                aturan_pakai="{{ $item->aturan_pakai }}" golobat="{{ $item->golongan_obat }}">
+                                aturan_pakai="{{ $item->aturan_pakai }}" golobat="{{ $item->golongan_obat }}"
+                                harganormal="{{ $item->harga_normal }}">
                                 <td>{{ $item->nama_barang }}</td>
-                                <td hidden>Rp {{ number_format($item->harga_normal, 2, ',', '.') }}</td>
+                                <td>Rp {{ number_format($item->harga_normal, 2, ',', '.') }}</td>
                                 <td hidden>Rp {{ number_format($item->harga_tebus, 2, ',', '.') }}</td>
                                 <td>{{ $item->golongan_obat }}</td>
                                 {{-- <td>{{ $item->stok_sekarang}}</td> --}}
@@ -821,7 +822,7 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                         text: data.message,
                         footer: ''
                     })
-                    location.reload()
+                    kembali()
                     const myForm = document.getElementById('formassesmen');
                     myForm.reset();
                 }
@@ -859,44 +860,143 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
         $('#namadiagnosa').val(namadiagnosa)
         $('#kodediagnosa').val(kodediagnosa)
     });
-    $(".pilihtarif").on('click', function(event) {
-        idtarif = $(this).attr('idtarif')
-        nama = $(this).attr('nama')
-        harga1 = $(this).attr('harga1')
-        harga2 = $(this).attr('harga2')
+    $(document).ready(function() {
         var wrapper = $(".draftbilling");
-        $(wrapper).append(
-            '<div class="row text-xs"><div class="form-group col-md-4"><label for="">Nama Tarif</label><input readonly type="" class="form-control form-control-sm text-xs edit_field" id="namatarif" name="namatarif" value="' +
-            nama +
-            '"><input   hidden readonly type="" class="form-control form-control-sm" id="idtarif" name="idtarif" value="' +
-            idtarif +
-            '"><input   hidden readonly type="" class="form-control form-control-sm" id="harga2" name="harga2" value="' +
-            harga2 +
-            '"></div><div class="form-group col-md-2"><label for="">QTY</label><input type="" class="form-control form-control-sm text-xs edit_field" id="qty" name="qty" value="1"></div><div class="form-group col-md-4"><label for="">Harga</label><input readonly type="" class="form-control form-control-sm text-xs edit_field" id="harga" name="harga" value="' +
-            harga1 +
-            '"></div><i class="bi bi-x-square remove_field form-group col-md-1 text-danger" kode2=""></i></div>'
-        );
-        Swal.fire({
-            title: "Tarif dipilih " + nama,
-            text: "ok!",
-            icon: "success"
+        // Pastikan elemen tampilan total ada di bawah .draftbilling
+        if ($("#summary-billing").length === 0) {
+            wrapper.after(
+                '<div id="summary-billing" class="row text-xs mt-2 pt-2 border-top">' +
+                '<div class="col-md-6 text-right font-weight-bold">Total Tagihan:</div>' +
+                '<div class="col-md-4 font-weight-bold text-primary" id="total_tagihan">Rp 0</div>' +
+                '<input type="hidden" id="total_tagihan_input" name="total_tagihan" value="0">' +
+                '</div>'
+            );
+        }
+
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID').format(angka);
+        }
+
+        function hitungTotal() {
+            var total = 0;
+
+            $(".draftbilling .row").each(function() {
+                var rawHarga = $(this).find(".item-harga2").val() || "0";
+                var harga = parseFloat(rawHarga.toString().replace(/[^0-9.-]+/g, "")) || 0;
+                var qty = parseFloat($(this).find(".item-qty").val()) || 0;
+
+                if (qty < 0) {
+                    qty = 0;
+                }
+
+                total += harga * qty;
+            });
+
+            $("#total_tagihan").text("Rp " + formatRupiah(total));
+            $("#total_tagihan_input").val(total);
+        }
+        $(".pilihtarif").on("click", function(event) {
+            event.preventDefault();
+
+            var idtarif = $(this).attr("idtarif");
+            var nama = $(this).attr("nama");
+            var harga1 = $(this).attr("harga1");
+            var harga2 = $(this).attr("harga2");
+
+            wrapper.append(
+                '<div class="row text-xs">' +
+                '<div class="form-group col-md-4">' +
+                '<label>Nama Tarif</label>' +
+                '<input readonly type="text" class="form-control form-control-sm text-xs edit_field item-nama" name="namatarif" value="' +
+                nama + '">' +
+                '<input hidden readonly type="text" class="form-control form-control-sm item-idtarif" name="idtarif" value="' +
+                idtarif + '">' +
+                '<input hidden readonly type="text" class="form-control form-control-sm item-harga2" name="harga2" value="' +
+                harga2 + '">' +
+                '</div>' +
+                '<div class="form-group col-md-2">' +
+                '<label>QTY</label>' +
+                '<input type="number" min="1" step="1" class="form-control form-control-sm text-xs edit_field item-qty" name="qty" value="1">' +
+                '</div>' +
+                '<div class="form-group col-md-4">' +
+                '<label>Harga</label>' +
+                '<input readonly type="text" class="form-control form-control-sm text-xs edit_field item-harga" name="harga" value="' +
+                harga1 + '">' +
+                '</div>' +
+                '<div class="form-group col-md-1 d-flex align-items-end">' +
+                '<i class="bi bi-x-square remove_field text-danger" style="cursor:pointer;" kode2=""></i>' +
+                '</div>' +
+                '</div>'
+            );
+
+            hitungTotal();
+
+            Swal.fire({
+                title: "Tarif dipilih " + nama,
+                text: "ok!",
+                icon: "success"
+            });
         });
-        $(wrapper).on("click", ".remove_field", function(e) { //user click on remove
+        // Hitung ulang otomatis saat QTY diubah
+        wrapper.on("input change", ".item-qty", function() {
+            hitungTotal();
+        });
+        // Hapus baris lalu hitung ulang total
+        wrapper.on("click", ".remove_field", function(e) {
             e.preventDefault();
-            $(this).parent('div').remove();
-            x--;
-        })
+            $(this).closest(".row").remove();
+            hitungTotal();
+        });
     });
-    $(".pilihobat").on('click', function(event) {
-        var kode_barang = $(this).attr('kode_barang');
-        var nama_barang = $(this).attr('nama_barang');
-        var stok = $(this).attr('stok');
-        var aturan_pakai = $(this).attr('aturan_pakai');
-        var golobat = $(this).attr('golobat');
+
+    function formatRupiahObat(angka) {
+        return new Intl.NumberFormat('id-ID').format(angka);
+    }
+
+    function hitungTotalObat() {
+        var totalObat = 0;
+
+        $(".draftbillingobat .row").each(function() {
+            var rawHarga = $(this).find(".obat-harga").val() || "0";
+            var harga = parseFloat(rawHarga.toString().replace(/[^0-9.-]+/g, "")) || 0;
+            var qty = parseFloat($(this).find(".obat-qty").val()) || 0;
+
+            if (qty < 0) {
+                qty = 0;
+            }
+
+            totalObat += harga * qty;
+        });
+
+        $("#total_tagihan_obat").text("Rp " + formatRupiahObat(totalObat));
+        $("#total_tagihan_obat_input").val(totalObat);
+    }
+
+    $(document).ready(function() {
         var wrapper = $(".draftbillingobat");
 
-        // HTML template menggunakan Backtick (``) agar kode rapi dan tidak pusing dengan string concatenation (+)
-        var htmlRow = `
+        // Buat tampilan total di bawah .draftbillingobat jika belum ada
+        if ($("#summary-billing-obat").length === 0) {
+            wrapper.after(
+                '<div id="summary-billing-obat" class="row text-xs mt-2 pt-2 border-top">' +
+                '<div class="col-md-9 text-end fw-bold">Total Tagihan Obat:</div>' +
+                '<div class="col-md-3 fw-bold text-primary" id="total_tagihan_obat">Rp 0</div>' +
+                '<input type="hidden" id="total_tagihan_obat_input" name="total_tagihan_obat" value="0">' +
+                '</div>'
+            );
+        }
+
+        $(".pilihobat").on('click', function(event) {
+            event.preventDefault();
+
+            var kode_barang = $(this).attr('kode_barang');
+            var nama_barang = $(this).attr('nama_barang');
+            var stok = $(this).attr('stok');
+            var aturan_pakai = $(this).attr('aturan_pakai');
+            var golobat = $(this).attr('golobat');
+            var harga = $(this).attr('harganormal');
+
+            var htmlRow = `
         <div class="row text-xs align-items-center mb-2 border-bottom pb-2">
             <!-- Nama & Kode Barang -->
             <div class="form-group col-md-3">
@@ -904,7 +1004,13 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                 <input readonly type="text" class="form-control form-control-sm text-xs" name="namabarang" value="${nama_barang}">
                 <input hidden readonly type="text" name="kodebarang" value="${kode_barang}">
                 <input hidden readonly type="text" name="harga2" value="">
-                 <input hidden readonly type="text" name="kode_kunjungan" value="0">
+                <input hidden readonly type="text" name="kode_kunjungan" value="0">
+            </div>
+
+            <!-- Harga -->
+            <div class="form-group col-md-1">
+                <label class="fw-bold mb-1">Harga</label>
+                <input readonly type="text" class="form-control form-control-sm text-xs text-center obat-harga" name="harga" value="${harga}">
             </div>
 
             <!-- Stok -->
@@ -916,11 +1022,11 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
             <!-- Qty -->
             <div class="form-group col-md-1">
                 <label class="fw-bold mb-1">Qty</label>
-                <input type="number" min="1" class="form-control form-control-sm text-xs text-center fw-bold" name="qty" value="1">
+                <input type="number" min="1" step="1" class="form-control form-control-sm text-xs text-center fw-bold obat-qty" name="qty" value="1">
             </div>
 
             <!-- Aturan Pakai Checkbox Grid -->
-            <div class="form-group col-md-4">
+            <div class="form-group col-md-3">
                 <label class="fw-bold mb-1 d-block">Aturan Pakai</label>
                 <div class="d-flex flex-wrap gap-2 bg-light p-2 rounded border">
                     <!-- Waktu Makan -->
@@ -932,7 +1038,7 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                         <input class="form-check-input" type="checkbox" name="sesudah_makan" value="Sesudah Makan" checked>
                         <label class="form-check-label text-xs">Sesudah Makan</label>
                     </div>
-                    <div class="w-100 my-0 border-top style="opacity:0.2;"></div> <!-- Pembatas baris kecil -->
+                    <div class="w-100 my-0 border-top" style="opacity:0.2;"></div>
                     <!-- Sesi Minum -->
                     <div class="form-check form-check-inline mb-0">
                         <input class="form-check-input" type="checkbox" name="pagi" value="Pagi">
@@ -958,11 +1064,14 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                 <label class="fw-bold mb-1">Keterangan</label>
                 <input type="text" class="form-control form-control-sm text-xs" value="${aturan_pakai}" name="keterangan_obat" placeholder="Contoh: masukan pesan atau catatan ...">
             </div>
-            <!-- Paket Status -->
+
+            <!-- Golongan Obat -->
             <div class="form-group col-md-1 text-center">
                 <label class="fw-bold mb-1 d-block">gol</label>
-                  <input readonly type="text" class="form-control form-control-sm text-xs" value="${golobat}" name="gol_obat" placeholder="Contoh: masukan pesan atau catatan ...">
+                <input readonly type="text" class="form-control form-control-sm text-xs" value="${golobat}" name="gol_obat" placeholder="Contoh: masukan pesan atau catatan ...">
             </div>
+
+            <!-- Paket Status -->
             <div hidden class="form-group col-md-1 text-center">
                 <label class="fw-bold mb-1 d-block">Paket?</label>
                 <div class="form-check form-switch d-inline-block mt-1">
@@ -973,22 +1082,169 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
 
             <!-- Tombol Hapus Row -->
             <div class="col-md-1 text-center mt-3">
-                <i class="bi bi-x-square-fill remove_field text-danger fs-5 style="cursor: pointer;" title="Hapus Obat"></i>
+                <i class="bi bi-x-square-fill remove_field text-danger fs-5" style="cursor: pointer;" title="Hapus Obat"></i>
             </div>
         </div>
-    `;
-        // Append baris baru ke wrapper
-        $(wrapper).append(htmlRow);
+        `;
 
-        // SweetAlert Notifikasi Sukses
-        Swal.fire({
-            title: "Obat dipilih",
-            text: nama_barang + " berhasil ditambahkan ke draf.",
-            icon: "success",
-            timer: 1500,
-            showConfirmButton: false
+            wrapper.append(htmlRow);
+            hitungTotalObat();
+
+            Swal.fire({
+                title: "Obat dipilih",
+                text: nama_barang + " berhasil ditambahkan ke draf.",
+                icon: "success",
+                timer: 1500,
+                showConfirmButton: false
+            });
+        });
+
+        // Hitung ulang saat qty diubah
+        wrapper.on("input change", ".obat-qty", function() {
+            hitungTotalObat();
+        });
+
+        // Hapus baris dan hitung ulang
+        wrapper.on("click", ".remove_field", function(e) {
+            e.preventDefault();
+            $(this).closest(".row").remove();
+            hitungTotalObat();
         });
     });
+    // $(".pilihtarif").on('click', function(event) {
+    //     idtarif = $(this).attr('idtarif')
+    //     nama = $(this).attr('nama')
+    //     harga1 = $(this).attr('harga1')
+    //     harga2 = $(this).attr('harga2')
+    //     var wrapper = $(".draftbilling");
+    //     $(wrapper).append(
+    //         '<div class="row text-xs"><div class="form-group col-md-4"><label for="">Nama Tarif</label><input readonly type="" class="form-control form-control-sm text-xs edit_field" id="namatarif" name="namatarif" value="' +
+    //         nama +
+    //         '"><input   hidden readonly type="" class="form-control form-control-sm" id="idtarif" name="idtarif" value="' +
+    //         idtarif +
+    //         '"><input   hidden readonly type="" class="form-control form-control-sm" id="harga2" name="harga2" value="' +
+    //         harga2 +
+    //         '"></div><div class="form-group col-md-2"><label for="">QTY</label><input type="" class="form-control form-control-sm text-xs edit_field" id="qty" name="qty" value="1"></div><div class="form-group col-md-4"><label for="">Harga</label><input readonly type="" class="form-control form-control-sm text-xs edit_field" id="harga" name="harga" value="' +
+    //         harga1 +
+    //         '"></div><i class="bi bi-x-square remove_field form-group col-md-1 text-danger" kode2=""></i></div>'
+    //     );
+    //     Swal.fire({
+    //         title: "Tarif dipilih " + nama,
+    //         text: "ok!",
+    //         icon: "success"
+    //     });
+    //     $(wrapper).on("click", ".remove_field", function(e) { //user click on remove
+    //         e.preventDefault();
+    //         $(this).parent('div').remove();
+    //         x--;
+    //     })
+    // });
+    // $(".pilihobat").on('click', function(event) {
+    //     var kode_barang = $(this).attr('kode_barang');
+    //     var nama_barang = $(this).attr('nama_barang');
+    //     var stok = $(this).attr('stok');
+    //     var aturan_pakai = $(this).attr('aturan_pakai');
+    //     var golobat = $(this).attr('golobat');
+    //     var harga = $(this).attr('harganormal');
+    //     var wrapper = $(".draftbillingobat");
+    //     // HTML template menggunakan Backtick (``) agar kode rapi dan tidak pusing dengan string concatenation (+)
+    //     var htmlRow = `
+    //     <div class="row text-xs align-items-center mb-2 border-bottom pb-2">
+    //         <!-- Nama & Kode Barang -->
+    //         <div class="form-group col-md-3">
+    //             <label class="fw-bold mb-1">Nama Obat</label>
+    //             <input readonly type="text" class="form-control form-control-sm text-xs" name="namabarang" value="${nama_barang}">
+    //             <input hidden readonly type="text" name="kodebarang" value="${kode_barang}">
+    //             <input hidden readonly type="text" name="harga2" value="">
+    //              <input hidden readonly type="text" name="kode_kunjungan" value="0">
+    //         </div>
+
+    //         <!-- Stok -->
+    //         <div class="form-group col-md-1">
+    //             <label class="fw-bold mb-1">Harga</label>
+    //             <input readonly type="text" class="form-control form-control-sm text-xs text-center harga" name="harga" value="${harga}">
+    //         </div>
+    //         <div hidden class="form-group col-md-1">
+    //             <label class="fw-bold mb-1">Stok</label>
+    //             <input readonly type="text" class="form-control form-control-sm text-xs text-center" name="stok" value="${stok}">
+    //         </div>
+
+    //         <!-- Qty -->
+    //         <div class="form-group col-md-1">
+    //             <label class="fw-bold mb-1">Qty</label>
+    //             <input type="number" min="1" class="form-control form-control-sm text-xs text-center fw-bold" name="qty" value="1">
+    //         </div>
+
+    //         <!-- Aturan Pakai Checkbox Grid -->
+    //         <div class="form-group col-md-3">
+    //             <label class="fw-bold mb-1 d-block">Aturan Pakai</label>
+    //             <div class="d-flex flex-wrap gap-2 bg-light p-2 rounded border">
+    //                 <!-- Waktu Makan -->
+    //                 <div class="form-check form-check-inline mb-0">
+    //                     <input class="form-check-input" type="checkbox" name="sebelum_makan" value="Sebelum Makan">
+    //                     <label class="form-check-label text-xs">Sebelum Makan</label>
+    //                 </div>
+    //                 <div class="form-check form-check-inline mb-0">
+    //                     <input class="form-check-input" type="checkbox" name="sesudah_makan" value="Sesudah Makan" checked>
+    //                     <label class="form-check-label text-xs">Sesudah Makan</label>
+    //                 </div>
+    //                 <div class="w-100 my-0 border-top style="opacity:0.2;"></div> <!-- Pembatas baris kecil -->
+    //                 <!-- Sesi Minum -->
+    //                 <div class="form-check form-check-inline mb-0">
+    //                     <input class="form-check-input" type="checkbox" name="pagi" value="Pagi">
+    //                     <label class="form-check-label text-xs">Pagi</label>
+    //                 </div>
+    //                 <div class="form-check form-check-inline mb-0">
+    //                     <input class="form-check-input" type="checkbox" name="siang" value="Siang">
+    //                     <label class="form-check-label text-xs">Siang</label>
+    //                 </div>
+    //                 <div class="form-check form-check-inline mb-0">
+    //                     <input class="form-check-input" type="checkbox" name="sore" value="Sore">
+    //                     <label class="form-check-label text-xs">Sore</label>
+    //                 </div>
+    //                 <div class="form-check form-check-inline mb-0">
+    //                     <input class="form-check-input" type="checkbox" name="malam" value="Malam">
+    //                     <label class="form-check-label text-xs">Malam</label>
+    //                 </div>
+    //             </div>
+    //         </div>
+
+    //         <!-- Kolom Keterangan Tambahan -->
+    //         <div class="form-group col-md-2">
+    //             <label class="fw-bold mb-1">Keterangan</label>
+    //             <input type="text" class="form-control form-control-sm text-xs" value="${aturan_pakai}" name="keterangan_obat" placeholder="Contoh: masukan pesan atau catatan ...">
+    //         </div>
+    //         <!-- Paket Status -->
+    //         <div class="form-group col-md-1 text-center">
+    //             <label class="fw-bold mb-1 d-block">gol</label>
+    //               <input readonly type="text" class="form-control form-control-sm text-xs" value="${golobat}" name="gol_obat" placeholder="Contoh: masukan pesan atau catatan ...">
+    //         </div>
+    //         <div hidden class="form-group col-md-1 text-center">
+    //             <label class="fw-bold mb-1 d-block">Paket?</label>
+    //             <div class="form-check form-switch d-inline-block mt-1">
+    //                 <input class="form-check-input check-paket" type="checkbox" name="is_paket" value="1">
+    //                 <input type="hidden" class="status-paket-val" name="status_paket" value="0">
+    //             </div>
+    //         </div>
+
+    //         <!-- Tombol Hapus Row -->
+    //         <div class="col-md-1 text-center mt-3">
+    //             <i class="bi bi-x-square-fill remove_field text-danger fs-5 style="cursor: pointer;" title="Hapus Obat"></i>
+    //         </div>
+    //     </div>
+    // `;
+    //     // Append baris baru ke wrapper
+    //     $(wrapper).append(htmlRow);
+
+    //     // SweetAlert Notifikasi Sukses
+    //     Swal.fire({
+    //         title: "Obat dipilih",
+    //         text: nama_barang + " berhasil ditambahkan ke draf.",
+    //         icon: "success",
+    //         timer: 1500,
+    //         showConfirmButton: false
+    //     });
+    // });
 
     // PENTING: Pindahkan event handler .remove_field ke luar dari event click induknya (.pilihobat)
     // Ini agar event click hapus tidak menumpuk (double bind) setiap kali Anda memilih obat baru.

@@ -94,6 +94,7 @@
         {
             $('.v_1').removeAttr('hidden',true)
             $('.v_2').attr('hidden',true)
+            tampilkandatapasien()
         }
     </script>
 @endsection

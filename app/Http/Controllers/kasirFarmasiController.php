@@ -360,8 +360,22 @@ class kasirFarmasiController extends Controller
             ->where('p.id_sesi_kasir', $idsesikasir)
             ->orderBy('p.id', 'desc')
             ->get();
+
+
+        $pendapatan = DB::table('ts_transaksi_kasir_header')
+            ->leftJoin('ts_kunjungan', 'ts_transaksi_kasir_header.id_kunjungan', '=', 'ts_kunjungan.id')
+            ->leftJoin('master_pasien', 'ts_kunjungan.nomor_rm', '=', 'master_pasien.nomor_rm')
+            ->where('ts_transaksi_kasir_header.id_sesi', $idsesikasir)
+            ->select(
+                'ts_transaksi_kasir_header.*',
+                'ts_kunjungan.nomor_rm',
+                'ts_kunjungan.tgl_masuk',
+                'master_pasien.nama_pasien'
+            )
+            ->get();
         return view('Kasirfarmasi.detailpengeluaran', compact([
-            'detail'
+            'detail',
+            'pendapatan'
         ]));
     }
     public function hapusPengeluaran(Request $request)
@@ -523,7 +537,7 @@ class kasirFarmasiController extends Controller
             ->where('a.id_header', $id)
             ->get();
 
-        
+
         return response()->json([
             'kode' => 200,
             'status' => 'success',
