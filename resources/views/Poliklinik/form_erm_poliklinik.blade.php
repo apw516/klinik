@@ -606,7 +606,7 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                 <table id="tabelstok" class="table table-sm tabel-bordered table-hover">
                     <thead>
                         <th>Nama Barang</th>
-                        <th>Harga Normal</th>
+                        <th>Harga</th>
                         <th hidden>Harga Tebus</th>
                         <th>Golongan</th>
                     </thead>
@@ -615,10 +615,10 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
                             <tr class="pilihobat" kode_barang="{{ $item->id }}"
                                 nama_barang="{{ $item->nama_barang }}" stok="{{ $item->stok }}"
                                 aturan_pakai="{{ $item->aturan_pakai }}" golobat="{{ $item->golongan_obat }}"
-                                harganormal="{{ $item->harga_normal }}">
+                                harganormal="{{ $item->harga_tebus }}">
                                 <td>{{ $item->nama_barang }}</td>
-                                <td>Rp {{ number_format($item->harga_normal, 2, ',', '.') }}</td>
-                                <td hidden>Rp {{ number_format($item->harga_tebus, 2, ',', '.') }}</td>
+                                <td hidden>Rp {{ number_format($item->harga_normal, 2, ',', '.') }}</td>
+                                <td>Rp {{ number_format($item->harga_tebus, 2, ',', '.') }}</td>
                                 <td>{{ $item->golongan_obat }}</td>
                                 {{-- <td>{{ $item->stok_sekarang}}</td> --}}
                             </tr>
@@ -860,94 +860,94 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
         $('#namadiagnosa').val(namadiagnosa)
         $('#kodediagnosa').val(kodediagnosa)
     });
-    $(document).ready(function() {
-        var wrapper = $(".draftbilling");
-        // Pastikan elemen tampilan total ada di bawah .draftbilling
-        if ($("#summary-billing").length === 0) {
-            wrapper.after(
-                '<div id="summary-billing" class="row text-xs mt-2 pt-2 border-top">' +
-                '<div class="col-md-6 text-right font-weight-bold">Total Tagihan:</div>' +
-                '<div class="col-md-4 font-weight-bold text-primary" id="total_tagihan">Rp 0</div>' +
-                '<input type="hidden" id="total_tagihan_input" name="total_tagihan" value="0">' +
-                '</div>'
-            );
-        }
+    // $(document).ready(function() {
+    var wrapperbilling = $(".draftbilling");
+    // Pastikan elemen tampilan total ada di bawah .draftbilling
+    if ($("#summary-billing").length === 0) {
+        wrapperbilling.after(
+            '<div id="summary-billing" class="row text-xs mt-2 pt-2 border-top">' +
+            '<div class="col-md-6 text-right font-weight-bold">Total Tagihan:</div>' +
+            '<div class="col-md-4 font-weight-bold text-primary" id="total_tagihan">Rp 0</div>' +
+            '<input type="hidden" id="total_tagihan_input" name="total_tagihan" value="0">' +
+            '</div>'
+        );
+    }
 
-        function formatRupiah(angka) {
-            return new Intl.NumberFormat('id-ID').format(angka);
-        }
+    function formatRupiah(angka) {
+        return new Intl.NumberFormat('id-ID').format(angka);
+    }
 
-        function hitungTotal() {
-            var total = 0;
+    function hitungTotal() {
+        var total = 0;
 
-            $(".draftbilling .row").each(function() {
-                var rawHarga = $(this).find(".item-harga2").val() || "0";
-                var harga = parseFloat(rawHarga.toString().replace(/[^0-9.-]+/g, "")) || 0;
-                var qty = parseFloat($(this).find(".item-qty").val()) || 0;
+        $(".draftbilling .row").each(function() {
+            var rawHarga = $(this).find(".item-harga2").val() || "0";
+            var harga = parseFloat(rawHarga.toString().replace(/[^0-9.-]+/g, "")) || 0;
+            var qty = parseFloat($(this).find(".item-qty").val()) || 0;
 
-                if (qty < 0) {
-                    qty = 0;
-                }
+            if (qty < 0) {
+                qty = 0;
+            }
 
-                total += harga * qty;
-            });
-
-            $("#total_tagihan").text("Rp " + formatRupiah(total));
-            $("#total_tagihan_input").val(total);
-        }
-        $(".pilihtarif").on("click", function(event) {
-            event.preventDefault();
-
-            var idtarif = $(this).attr("idtarif");
-            var nama = $(this).attr("nama");
-            var harga1 = $(this).attr("harga1");
-            var harga2 = $(this).attr("harga2");
-
-            wrapper.append(
-                '<div class="row text-xs">' +
-                '<div class="form-group col-md-4">' +
-                '<label>Nama Tarif</label>' +
-                '<input readonly type="text" class="form-control form-control-sm text-xs edit_field item-nama" name="namatarif" value="' +
-                nama + '">' +
-                '<input hidden readonly type="text" class="form-control form-control-sm item-idtarif" name="idtarif" value="' +
-                idtarif + '">' +
-                '<input hidden readonly type="text" class="form-control form-control-sm item-harga2" name="harga2" value="' +
-                harga2 + '">' +
-                '</div>' +
-                '<div class="form-group col-md-2">' +
-                '<label>QTY</label>' +
-                '<input type="number" min="1" step="1" class="form-control form-control-sm text-xs edit_field item-qty" name="qty" value="1">' +
-                '</div>' +
-                '<div class="form-group col-md-4">' +
-                '<label>Harga</label>' +
-                '<input readonly type="text" class="form-control form-control-sm text-xs edit_field item-harga" name="harga" value="' +
-                harga1 + '">' +
-                '</div>' +
-                '<div class="form-group col-md-1 d-flex align-items-end">' +
-                '<i class="bi bi-x-square remove_field text-danger" style="cursor:pointer;" kode2=""></i>' +
-                '</div>' +
-                '</div>'
-            );
-
-            hitungTotal();
-
-            Swal.fire({
-                title: "Tarif dipilih " + nama,
-                text: "ok!",
-                icon: "success"
-            });
+            total += harga * qty;
         });
-        // Hitung ulang otomatis saat QTY diubah
-        wrapper.on("input change", ".item-qty", function() {
-            hitungTotal();
-        });
-        // Hapus baris lalu hitung ulang total
-        wrapper.on("click", ".remove_field", function(e) {
-            e.preventDefault();
-            $(this).closest(".row").remove();
-            hitungTotal();
+
+        $("#total_tagihan").text("Rp " + formatRupiah(total));
+        $("#total_tagihan_input").val(total);
+    }
+    $(".pilihtarif").on("click", function(event) {
+        event.preventDefault();
+
+        var idtarif = $(this).attr("idtarif");
+        var nama = $(this).attr("nama");
+        var harga1 = $(this).attr("harga1");
+        var harga2 = $(this).attr("harga2");
+
+        wrapperbilling.append(
+            '<div class="row text-xs">' +
+            '<div class="form-group col-md-4">' +
+            '<label>Nama Tarif</label>' +
+            '<input readonly type="text" class="form-control form-control-sm text-xs edit_field item-nama" name="namatarif" value="' +
+            nama + '">' +
+            '<input hidden readonly type="text" class="form-control form-control-sm item-idtarif" name="idtarif" value="' +
+            idtarif + '">' +
+            '<input hidden readonly type="text" class="form-control form-control-sm item-harga2" name="harga2" value="' +
+            harga2 + '">' +
+            '</div>' +
+            '<div class="form-group col-md-2">' +
+            '<label>QTY</label>' +
+            '<input type="number" min="1" step="1" class="form-control form-control-sm text-xs edit_field item-qty" name="qty" value="1">' +
+            '</div>' +
+            '<div class="form-group col-md-4">' +
+            '<label>Harga</label>' +
+            '<input readonly type="text" class="form-control form-control-sm text-xs edit_field item-harga" name="harga" value="' +
+            harga1 + '">' +
+            '</div>' +
+            '<div class="form-group col-md-1 d-flex align-items-end">' +
+            '<i class="bi bi-x-square remove_field text-danger" style="cursor:pointer;" kode2=""></i>' +
+            '</div>' +
+            '</div>'
+        );
+
+        hitungTotal();
+
+        Swal.fire({
+            title: "Tarif dipilih " + nama,
+            text: "ok!",
+            icon: "success"
         });
     });
+    // Hitung ulang otomatis saat QTY diubah
+    wrapperbilling.on("input change", ".item-qty", function() {
+        hitungTotal();
+    });
+    // Hapus baris lalu hitung ulang total
+    wrapperbilling.on("click", ".remove_field", function(e) {
+        e.preventDefault();
+        $(this).closest(".row").remove();
+        hitungTotal();
+    });
+    // });
 
     function formatRupiahObat(angka) {
         return new Intl.NumberFormat('id-ID').format(angka);
@@ -973,28 +973,28 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
     }
 
     // $(document).ready(function() {
-        var wrapper = $(".draftbillingobat");
+    var wrapper = $(".draftbillingobat");
 
-        // Buat tampilan total di bawah .draftbillingobat jika belum ada
-        if ($("#summary-billing-obat").length === 0) {
-            wrapper.after(
-                '<div id="summary-billing-obat" class="row text-xs mt-2 pt-2 border-top">' +
-                '<div class="col-md-9 text-end fw-bold">Total Tagihan Obat:</div>' +
-                '<div class="col-md-3 fw-bold text-primary" id="total_tagihan_obat">Rp 0</div>' +
-                '<input type="hidden" id="total_tagihan_obat_input" name="total_tagihan_obat" value="0">' +
-                '</div>'
-            );
-        }
+    // Buat tampilan total di bawah .draftbillingobat jika belum ada
+    if ($("#summary-billing-obat").length === 0) {
+        wrapper.after(
+            '<div id="summary-billing-obat" class="row text-xs mt-2 pt-2 border-top">' +
+            '<div class="col-md-9 text-end fw-bold">Total Tagihan Obat:</div>' +
+            '<div class="col-md-3 fw-bold text-primary" id="total_tagihan_obat">Rp 0</div>' +
+            '<input type="hidden" id="total_tagihan_obat_input" name="total_tagihan_obat" value="0">' +
+            '</div>'
+        );
+    }
 
-        $(".pilihobat").on('click', function(event) {
-            event.preventDefault();
-            var kode_barang = $(this).attr('kode_barang');
-            var nama_barang = $(this).attr('nama_barang');
-            var stok = $(this).attr('stok');
-            var aturan_pakai = $(this).attr('aturan_pakai');
-            var golobat = $(this).attr('golobat');
-            var harga = $(this).attr('harganormal');
-            var htmlRow = `
+    $(".pilihobat").on('click', function(event) {
+        event.preventDefault();
+        var kode_barang = $(this).attr('kode_barang');
+        var nama_barang = $(this).attr('nama_barang');
+        var stok = $(this).attr('stok');
+        var aturan_pakai = $(this).attr('aturan_pakai');
+        var golobat = $(this).attr('golobat');
+        var harga = $(this).attr('harganormal');
+        var htmlRow = `
         <div class="row text-xs align-items-center mb-2 border-bottom pb-2">
             <!-- Nama & Kode Barang -->
             <div class="form-group col-md-3">
@@ -1085,29 +1085,29 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
         </div>
         `;
 
-            wrapper.append(htmlRow);
-            hitungTotalObat();
+        wrapper.append(htmlRow);
+        hitungTotalObat();
 
-            Swal.fire({
-                title: "Obat dipilih",
-                text: nama_barang + " berhasil ditambahkan ke draf.",
-                icon: "success",
-                timer: 1500,
-                showConfirmButton: false
-            });
+        Swal.fire({
+            title: "Obat dipilih",
+            text: nama_barang + " berhasil ditambahkan ke draf.",
+            icon: "success",
+            timer: 1500,
+            showConfirmButton: false
         });
+    });
 
-        // Hitung ulang saat qty diubah
-        wrapper.on("input change", ".obat-qty", function() {
-            hitungTotalObat();
-        });
+    // Hitung ulang saat qty diubah
+    wrapper.on("input change", ".obat-qty", function() {
+        hitungTotalObat();
+    });
 
-        // Hapus baris dan hitung ulang
-        wrapper.on("click", ".remove_field", function(e) {
-            e.preventDefault();
-            $(this).closest(".row").remove();
-            hitungTotalObat();
-        });
+    // Hapus baris dan hitung ulang
+    wrapper.on("click", ".remove_field", function(e) {
+        e.preventDefault();
+        $(this).closest(".row").remove();
+        hitungTotalObat();
+    });
     // });
     // $(".pilihtarif").on('click', function(event) {
     //     idtarif = $(this).attr('idtarif')
