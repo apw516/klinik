@@ -972,7 +972,7 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
         $("#total_tagihan_obat_input").val(totalObat);
     }
 
-    $(document).ready(function() {
+    // $(document).ready(function() {
         var wrapper = $(".draftbillingobat");
 
         // Buat tampilan total di bawah .draftbillingobat jika belum ada
@@ -988,14 +988,12 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
 
         $(".pilihobat").on('click', function(event) {
             event.preventDefault();
-
             var kode_barang = $(this).attr('kode_barang');
             var nama_barang = $(this).attr('nama_barang');
             var stok = $(this).attr('stok');
             var aturan_pakai = $(this).attr('aturan_pakai');
             var golobat = $(this).attr('golobat');
             var harga = $(this).attr('harganormal');
-
             var htmlRow = `
         <div class="row text-xs align-items-center mb-2 border-bottom pb-2">
             <!-- Nama & Kode Barang -->
@@ -1110,7 +1108,7 @@ Saturasi Oksigen : {{ $dk[0]->saturasi_oksigen }} % @else{{ $dk[0]->OBJECT }}
             $(this).closest(".row").remove();
             hitungTotalObat();
         });
-    });
+    // });
     // $(".pilihtarif").on('click', function(event) {
     //     idtarif = $(this).attr('idtarif')
     //     nama = $(this).attr('nama')
